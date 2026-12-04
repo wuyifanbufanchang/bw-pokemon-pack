@@ -1,0 +1,21 @@
+name: Release Pack
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download resource pack
+        run: curl -L --fail "$(cat pack_signed_url.txt)" -o pack.zip
+      - name: Verify zip
+        run: unzip -l pack.zip | head -20
+      - name: Publish release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: pack-v1
+          name: Menu Pack v1
+          files: pack.zip
