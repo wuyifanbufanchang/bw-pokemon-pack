@@ -2,7 +2,7 @@ name: Build lite resource pack
 on:
   push:
     paths:
-      - pack_lite.b64
+      - trim_pack.py
   workflow_dispatch:
 permissions:
   contents: write
@@ -11,10 +11,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Decode lite pack
+      - name: Download full pack
         run: |
-          base64 -d pack_lite.b64 > pack-lite.zip
-          ls -lh pack-lite.zip
+          curl -L --retry 3 -o full-pack.zip https://github.com/wuyifanbufanchang/bw-pokemon-pack/releases/download/pack-v1/pack.zip
+          ls -lh full-pack.zip
+      - name: Trim pack
+        run: |
+          python3 trim_pack.py full-pack.zip pack-lite.zip
           sha1sum pack-lite.zip
       - name: Commit lite pack
         run: |
